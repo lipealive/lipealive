@@ -37,7 +37,7 @@ export default async function Home() {
     <>
       <StoriesProgress />
       <main>
-        <Hero stats={stats} />
+        <Hero stats={stats} videos={videos} />
         <Marquee itens={m} className="bg-white text-youtube" tilt={2} reverse />
         <Youtube stats={stats} videos={videos} />
         <Marquee itens={m} className="bg-alive text-ink" />

@@ -2,16 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { site } from "@/content/site";
+import { senhas, site } from "@/content/site";
 
-/** Segmentos da barra, na ordem da página: YouTube, Alive, Spotify e as outras 3 versões. */
-const versoes = site.versoes.map((v) => ({ slug: v.slug, nome: v.nome, atalho: v.atalho, accent: v.accent as string }));
-const SEGMENTOS = [
-  { slug: site.youtube.slug, nome: site.youtube.titulo, atalho: site.youtube.atalho, accent: "youtube" },
-  versoes[0],
-  { slug: site.spotify.slug, nome: site.spotify.nome, atalho: site.spotify.atalho, accent: "spotify" },
-  ...versoes.slice(1),
-];
+/** Segmentos da barra: a mesma ordem única do hero (`senhas`), que é a ordem das dobras. */
+const SEGMENTOS = senhas;
 const SLUGS = SEGMENTOS.map((s) => s.slug);
 /** Todas as dobras com id, na ordem, e a cor que o header assume sobre cada uma. */
 const DOBRAS: { id: string; accent: string }[] = [

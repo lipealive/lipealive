@@ -1,21 +1,28 @@
 import Image from "next/image";
-import { ArrowDown, HardHat } from "lucide-react";
-import { site } from "@/content/site";
+import { ArrowDown, HardHat, Play } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { senhas, site } from "@/content/site";
 import { Senha } from "@/components/senha";
 import { PhoneStories } from "@/components/phone-stories";
 import { PainelSenha } from "@/components/painel-senha";
 import { Selo } from "@/components/selo";
 import { VersaoAtualProvider } from "@/components/versao-atual";
+import { CapaVinil } from "@/components/spotify-player";
 import { seguidoresDe, type Stats } from "@/lib/data/stats";
+import type { Video } from "@/lib/data/youtube";
 import { compacto, valorDaProva } from "@/lib/numeros";
+
+const versaoPorSlug: Record<string, (typeof site.versoes)[number] | undefined> = Object.fromEntries(site.versoes.map((v) => [v.slug, v]));
 
 /**
  * Hero: "PEGA A SENHA." + painel de senha sincronizado com o celular de stories (selo girando na quina)
- * + "QUANTAS VERSÕES DE VOCÊ EXISTEM?" com as 4 cartas (hover expande no desktop; swipe no mobile).
- * Tudo visível no SSR; o contador rola ao carregar.
+ * + "QUANTAS VERSÕES DE VOCÊ EXISTEM?" com as 6 cartas. Tudo na ordem única de `senhas` (01 YouTube … 06
+ * Treina). Grade 3x2 no desktop; carrossel com snap no mobile. Tudo visível no SSR; o contador rola ao carregar.
  */
-export function Hero({ stats }: { stats: Stats }) {
+export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[] }) {
   const { hero, ensina } = site;
+  const ultimo = videos[0];
+  const inscritos = `${compacto(stats.ytInscritos)} ${site.ui.inscritos}`;
 
   return (
     <VersaoAtualProvider>
@@ -38,47 +45,68 @@ export function Hero({ stats }: { stats: Stats }) {
 
             {/* celular: no desktop acompanha a altura da headline; no mobile abaixo, até 70vh */}
             <div className="relative flex h-[70vh] items-center justify-center md:h-auto md:min-h-0">
-              <PhoneStories stories={hero.stories} label={hero.storiesLabel} className="h-full">
+              <PhoneStories stories={hero.stories} label={hero.storiesLabel} youtube={{ video: ultimo, inscritos }} className="h-full">
                 <Selo texto={hero.selo} className="absolute -bottom-3 -left-4 z-10 w-[72px] md:-bottom-5 md:-left-10 md:w-28" />
               </PhoneStories>
             </div>
           </div>
 
-          {/* cartas das versões */}
+          {/* cartas: as 6 senhas na ordem única; YouTube primeiro e destacado */}
           <h2 id="versoes-titulo" className="mb-5 mt-14 font-display text-[clamp(2.75rem,11vw,6rem)] uppercase leading-[0.88] tracking-tight text-balance">
             {hero.cartasLabel}
           </h2>
           <ul
             aria-labelledby="versoes-titulo"
-            className="relative z-10 -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:h-[420px] md:overflow-visible md:px-0 lg:h-[480px]"
+            className="relative z-10 -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:grid md:auto-rows-[300px] md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 lg:auto-rows-[340px]"
           >
-            {site.versoes.map((v) => {
-              const carta = site.cartas[v.slug];
+            {senhas.map((sh) => {
+              const carta = site.cartas[sh.slug];
+              const v = versaoPorSlug[sh.slug];
+              const destaque = carta.tipo === "youtube";
+              const detalhe =
+                carta.tipo === "youtube" ? inscritos : carta.tipo === "spotify" ? site.spotify.nome : v ? `${v.handle} · ${compacto(seguidoresDe(stats, v.slug))} ${site.ui.seguidores}` : "";
               return (
-                <li
-                  key={v.slug}
-                  data-accent={v.accent}
-                  className="group relative aspect-[3/4] w-[72vw] shrink-0 snap-center md:aspect-auto md:h-full md:w-auto md:flex-1 md:transition-[flex] md:duration-500 md:ease-out md:hover:flex-[1.7] md:focus-within:flex-[1.7]"
-                >
+                <li key={sh.slug} data-accent={sh.accent} className="group relative aspect-[3/4] w-[72vw] shrink-0 snap-center md:aspect-auto md:h-full md:w-auto">
                   <a
-                    href={`#${v.slug}`}
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-lg bg-accent text-accent-foreground ring-offset-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+                    href={`#${sh.slug}`}
+                    className={cn(
+                      "absolute inset-0 flex flex-col justify-between overflow-hidden rounded-lg bg-accent text-accent-foreground ring-offset-ink transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 md:group-hover:-translate-y-1",
+                      destaque && "ring-2 ring-youtube shadow-[0_0_50px_-6px_rgba(255,0,51,0.6)]",
+                    )}
                   >
+                    {carta.tipo === "youtube" && ultimo && (
+                      <>
+                        {/* hqdefault é 4:3 com faixas pretas embutidas (12,5% em cima e embaixo): a escala esconde as faixas */}
+                        <Image src={ultimo.thumb} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="scale-[1.34] object-cover transition-transform duration-500 group-hover:scale-[1.38]" />
+                        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
+                        <span aria-hidden className="absolute inset-0 flex items-center justify-center">
+                          <span className="flex h-14 w-20 items-center justify-center rounded-2xl bg-youtube text-white shadow-lg transition-transform duration-300 group-hover:scale-110">
+                            <Play className="size-7 fill-current" />
+                          </span>
+                        </span>
+                      </>
+                    )}
+
+                    {carta.tipo === "spotify" && (
+                      <span aria-hidden className="absolute inset-x-0 bottom-24 top-12 flex items-center justify-center">
+                        <CapaVinil className="[--capa:150px] [--saida:0.32] lg:[--capa:170px]" sizes="170px" />
+                      </span>
+                    )}
+
                     {carta.tipo === "foto" && carta.foto && (
                       <>
                         <Image src={carta.foto} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: carta.posicao }} />
                         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-accent to-transparent" />
                       </>
                     )}
-
                     {carta.tipo === "ensina" && (
-                      <span aria-hidden className="absolute inset-x-0 bottom-28 top-10 flex flex-col items-center justify-center gap-3 p-5 font-ensina md:bottom-32">
-                        <Image src={ensina.assinatura.src} alt="" width={ensina.assinatura.width} height={ensina.assinatura.height} unoptimized className="h-16 w-auto md:h-20" />
-                        <span className="font-display text-[4.5rem] uppercase leading-none md:text-[5.5rem]">{compacto(seguidoresDe(stats, v.slug))}</span>
+                      <span aria-hidden className="absolute inset-x-0 bottom-24 top-12 flex flex-col items-center justify-center gap-2 px-5 font-ensina">
+                        <Image src={ensina.assinatura.src} alt="" width={ensina.assinatura.width} height={ensina.assinatura.height} unoptimized className="h-12 w-auto" />
+                        <span className="font-display text-[4rem] uppercase leading-none lg:text-[4.5rem]">{v && compacto(seguidoresDe(stats, v.slug))}</span>
                         <span className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">{site.ui.seguidores}</span>
-                        <span className="mt-2 flex gap-2">
+                        <span className="mt-1 flex gap-2">
                           {ensina.marcos.map((m) => (
-                            <Image key={m.n} src={m.icone} alt="" width={40} height={40} unoptimized className="size-10 rounded-full bg-white" />
+                            <Image key={m.n} src={m.icone} alt="" width={40} height={40} unoptimized className="size-8 rounded-full bg-white" />
                           ))}
                         </span>
                       </span>
@@ -107,13 +135,22 @@ export function Hero({ stats }: { stats: Stats }) {
                     )}
 
                     <span className="relative z-10 flex items-start justify-between p-4">
-                      <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">{carta.tag}</span>
+                      <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white", destaque ? "flex items-center gap-1.5 bg-youtube" : "bg-ink/80")}>
+                        {destaque && <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-white" />}
+                        {carta.tag}
+                      </span>
                       <ArrowDown className="size-5 opacity-70 transition-transform group-hover:translate-y-1" aria-hidden />
                     </span>
                     <span className="relative z-10 p-4">
-                      <span className="block font-display text-4xl uppercase leading-[0.9] lg:text-5xl">{v.nome}</span>
-                      <span className="mt-2 block text-sm font-semibold transition-[opacity,transform] duration-300 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
-                        {v.handle} · {compacto(seguidoresDe(stats, v.slug))} {site.ui.seguidores}
+                      <span className="block font-display text-4xl uppercase leading-[0.9] lg:text-5xl">{sh.nome}</span>
+                      <span
+                        className={cn(
+                          "mt-2 block text-sm font-semibold",
+                          // o destaque do YouTube mostra os inscritos sempre; nas outras, aparece no hover (desktop)
+                          !destaque && "transition-[opacity,transform] duration-300 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100",
+                        )}
+                      >
+                        {detalhe}
                       </span>
                     </span>
                   </a>

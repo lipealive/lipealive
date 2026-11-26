@@ -125,8 +125,9 @@ const EQ = [
  * fica guardado e desliza para fora quando ela entra. Com o player aberto o disco acelera (~2 s/volta)
  * e aparece um mini equalizador na capa. Reduced-motion: disco parado. Tamanhos em `--capa`/`--saida`.
  */
-export function CapaVinil({ className }: { className?: string }) {
-  const { atual } = usePlayer();
+export function CapaVinil({ className, sizes }: { className?: string; sizes?: string }) {
+  // fora do player (story e carta do hero) o disco só gira no ritmo base
+  const atual = useContext(Ctx)?.atual ?? null;
   const { capa } = site.spotify;
   const ref = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<"ssr" | "guardado" | "fora">("ssr");
@@ -173,7 +174,7 @@ export function CapaVinil({ className }: { className?: string }) {
 
       {/* capa do disco */}
       <div className="relative z-10 size-[var(--capa)] -rotate-2 overflow-hidden rounded-md shadow-[0_30px_60px_-15px_rgba(0,0,0,0.65),0_8px_20px_rgba(0,0,0,0.25)]">
-        <Image src={capa.src} alt={capa.alt} fill sizes="(min-width: 1280px) 420px, (min-width: 1024px) 360px, (min-width: 640px) 300px, 240px" className="object-cover" />
+        <Image src={capa.src} alt={capa.alt} fill sizes={sizes ?? "(min-width: 1280px) 420px, (min-width: 1024px) 360px, (min-width: 640px) 300px, 240px"} className="object-cover" />
         {atual && (
           <span aria-hidden className="absolute bottom-3 right-3 flex h-7 items-end gap-[3px] rounded-md bg-ink/85 px-2 py-1.5">
             {EQ.map((b, i) => (

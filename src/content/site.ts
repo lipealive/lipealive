@@ -72,7 +72,7 @@ export const site = {
   locale: "pt-BR",
   title: "Lipe Alive — Quantas versões de você existem?",
   description:
-    "Lipe Alive: vida e rotina no @lipe.alive, carisma e conteúdo no @llipe.ensina, obra no @lipe.constroi e treino no @llipe.treina. Mais de 2 milhões de seguidores. Stay Alive.",
+    "Lipe Alive: vlogs no YouTube (@LipeAlive), vida e rotina no @lipe.alive, o podcast O irmão mais velho que você não teve no Spotify, carisma e conteúdo no @llipe.ensina, obra no @lipe.constroi e treino no @llipe.treina. Mais de 2 milhões de seguidores. Stay Alive.",
   /** Imagem de compartilhamento estática (gerada por `npm run build:og`). */
   og: {
     src: "/og.jpg",
@@ -93,23 +93,31 @@ export const site = {
     /** Jargão do Lipe. `titlePonto` sai na cor da versão. */
     title: "Pega a senha",
     titlePonto: ".",
-    subtitle: "Engenheiro civil, criador de conteúdo e atleta. Quatro versões, uma senha só: Stay Alive.",
-    /** Painel de atendimento sincronizado com o story: número = posição da versão em `versoes`. */
+    subtitle: "Engenheiro civil, criador de conteúdo e atleta. Seis senhas, um lema só: Stay Alive.",
+    /** Painel de atendimento sincronizado com o story: número = posição em `senhas` (01 YouTube … 06 Treina). */
     painel: { label: "Senha", irPara: "Ir para a dobra" },
     /** Selo giratório na quina do celular (texto em volta, repete sem emenda). */
     selo: "Stay Alive • Pega a senha • ",
     storiesLabel: "Stories do Lipe",
-    /** Sequência que conta as versões. `slug` liga avatar/handle/cor à dobra. `src: null` = tela de obra. */
+    /**
+     * Sequência na ordem de `senhas`. `slug` liga avatar/handle/cor à dobra. `tipo: "youtube"` = vídeo mais
+     * recente (dados de src/lib/data/youtube.ts); `tipo: "spotify"` = capa + vinil; `src: null` = tela de obra.
+     * `duracao` em segundos (padrão 3).
+     */
     stories: [
+      { slug: "youtube", tipo: "youtube", src: null, alt: "Vídeo mais recente do Lipe no YouTube", duracao: 5 },
       { slug: "lipe-alive", src: "/fotos/lipe-marina.jpg", alt: "Lipe na marina" },
       { slug: "lipe-alive", src: "/fotos/lipe-carro.jpg", alt: "Lipe no carro" },
+      { slug: "spotify", tipo: "spotify", src: null, alt: "Capa do podcast O irmão mais velho que você não teve" },
       { slug: "lipe-ensina", src: "/fotos/lipe-close.jpg", alt: "Lipe em close" },
       { slug: "lipe-ensina", src: "/fotos/lipe-banco.jpg", alt: "Lipe sentado em um banco" },
       { slug: "lipe-constroi", src: "/fotos/lipe-obra-pickup.jpg", alt: "Lipe na frente da pickup, com prédio em obra atrás", posicao: "45% 70%" },
       { slug: "lipe-treina", src: "/fotos/lipe-treino.jpg", alt: "Lipe treinando" },
       { slug: "lipe-treina", src: "/fotos/lipe-banco-treino.jpg", alt: "Lipe no banco da academia" },
       { slug: "lipe-alive", src: "/fotos/lipe-apontando.jpg", alt: "Lipe apontando", overlay: "Pega a senha." },
-    ] as readonly { slug: string; src: string | null; alt: string; posicao?: string; fita?: string; overlay?: string }[],
+    ] as readonly { slug: string; tipo?: "youtube" | "spotify"; src: string | null; alt: string; posicao?: string; fita?: string; overlay?: string; duracao?: number }[],
+    /** Story do Spotify: legenda embaixo da capa. */
+    storySpotify: "Podcast",
     /** Total arredondado para baixo na centena de mil. */
     prova: { stat: "total", label: "seguidores somando os 4 Instagrams e o YouTube" } as Prova,
     /** Título de um vídeo do Lipe no YouTube; vira o título da seção das cartas. */
@@ -212,8 +220,12 @@ export const site = {
     },
   ] as const satisfies readonly Versao[],
 
-  /** Cartas das versões no hero (uma por versão, na mesma ordem). */
+  /** Cartas do hero, uma por senha (mesma ordem de `senhas`). */
   cartas: {
+    /** Destaque: thumb do vídeo mais recente, borda/brilho vermelho e inscritos. */
+    youtube: { tipo: "youtube", foto: null, tag: "Novo vídeo" },
+    /** Capa do podcast com o vinil atrás. */
+    spotify: { tipo: "spotify", foto: null, tag: "Podcast" },
     "lipe-alive": { tipo: "foto", foto: "/fotos/lipe-marina.jpg", posicao: "50% 12%", tag: "Vida e rotina" },
     /** Carta tipográfica: assinatura + seguidores + ícones do Roadmap. */
     "lipe-ensina": { tipo: "ensina", foto: null, tag: "Carisma e conteúdo" },
@@ -221,7 +233,7 @@ export const site = {
     "lipe-constroi": { tipo: "foto", foto: "/fotos/lipe-obra-capacete.jpg", posicao: "78% 45%", tag: "Obra e engenharia", fita: "Em obra" },
     /** Foco no boné e no tênis. */
     "lipe-treina": { tipo: "foto", foto: "/fotos/lipe-banco-treino.jpg", posicao: "50% 40%", tag: "Hyrox, boxe e nutrição" },
-  } as Record<string, { tipo: "foto" | "ensina" | "obra"; foto: string | null; posicao?: string; tag: string; fita?: string }>,
+  } as Record<string, { tipo: "foto" | "ensina" | "obra" | "youtube" | "spotify"; foto: string | null; posicao?: string; tag: string; fita?: string }>,
 
   /** Dobra Lipe Alive */
   alive: {
@@ -428,6 +440,25 @@ export const site = {
 } as const;
 
 export type Site = typeof site;
+
+/** Uma "senha" do hero: dobra com número, nome no painel, cor e handle do avatar no story. */
+export type SenhaHero = { slug: string; nome: string; atalho: string; accent: Accent | "youtube" | "spotify"; handle: string };
+
+const [alive, ensina, constroi, treina] = site.versoes;
+const daVersao = (v: (typeof site.versoes)[number]): SenhaHero => ({ slug: v.slug, nome: v.nome, atalho: v.atalho, accent: v.accent, handle: v.handle });
+
+/**
+ * ORDEM ÚNICA do hero = ordem das dobras na página. Painel de senha (01…06), celular de stories,
+ * cartas e barra de progresso leem daqui. O YouTube é a senha 01 (destaque).
+ */
+export const senhas: readonly SenhaHero[] = [
+  { slug: site.youtube.slug, nome: site.youtube.atalho, atalho: site.youtube.atalho, accent: "youtube", handle: site.youtube.handle },
+  daVersao(alive),
+  { slug: site.spotify.slug, nome: site.spotify.atalho, atalho: site.spotify.atalho, accent: "spotify", handle: site.spotify.handle },
+  daVersao(ensina),
+  daVersao(constroi),
+  daVersao(treina),
+];
 export type VersaoSlug = (typeof site.versoes)[number]["slug"];
 
 export function mailto(email: string, subject?: string) {

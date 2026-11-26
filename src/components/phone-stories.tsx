@@ -2,26 +2,32 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { HardHat } from "lucide-react";
+import { HardHat, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { site } from "@/content/site";
+import { senhas, site } from "@/content/site";
 import { useVersaoAtual } from "@/components/versao-atual";
+import { CapaVinil } from "@/components/spotify-player";
+import type { Video } from "@/lib/data/youtube";
 
-type Story = { slug: string; src: string | null; alt: string; posicao?: string; fita?: string; overlay?: string };
+type Story = { slug: string; tipo?: "youtube" | "spotify"; src: string | null; alt: string; posicao?: string; fita?: string; overlay?: string; duracao?: number };
+/** Dados do story do YouTube (vídeo mais recente + inscritos já formatados no servidor). */
+export type StoryYoutube = { video?: Video; inscritos: string };
 
-const DURATION = 3; // segundos por story
-const versaoPorSlug = Object.fromEntries(site.versoes.map((v) => [v.slug, v]));
+const DURATION = 3; // segundos por story (padrão)
+const senhaPorSlug = Object.fromEntries(senhas.map((s) => [s.slug, s]));
 
 /**
- * Moldura de celular tocando "stories" que contam as versões do Lipe.
- * Avança sozinho (Ken Burns leve), toque na direita avança, na esquerda volta, segurar/hover pausa.
- * Avatar, handle e glow mudam com a versão do story. SSR mostra o 1º story (estático sem JS).
- * A versão atual vai para o `VersaoAtualProvider` (painel de senha); `children` fica sobre a moldura (selo).
+ * Moldura de celular tocando "stories" na ordem das senhas: YouTube (vídeo mais recente), Alive, Spotify
+ * (capa + vinil), Ensina, Constrói, Treina e "Pega a senha.". Avança sozinho (Ken Burns leve nas fotos),
+ * toque na direita avança, na esquerda volta, segurar/hover pausa. Avatar, handle e glow mudam com a senha.
+ * SSR mostra o 1º story (o do YouTube, que é o LCP: priority na thumb). A senha atual vai para o
+ * `VersaoAtualProvider` (painel de senha); `children` fica sobre a moldura (selo).
  */
-export function PhoneStories({ stories, label, className, children }: { stories: readonly Story[]; label: string; className?: string; children?: ReactNode }) {
+export function PhoneStories({ stories, label, youtube, className, children }: { stories: readonly Story[]; label: string; youtube: StoryYoutube; className?: string; children?: ReactNode }) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [semMaxres, setSemMaxres] = useState(false);
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // autoplay + preload das próximas imagens em segundo plano depois do load
@@ -35,12 +41,14 @@ export function PhoneStories({ stories, label, className, children }: { stories:
 
   useEffect(() => {
     if (!playing || paused) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % stories.length), DURATION * 1000);
+    const t = setTimeout(() => setI((n) => (n + 1) % stories.length), (stories[i].duracao ?? DURATION) * 1000);
     return () => clearTimeout(t);
-  }, [i, playing, paused, stories.length]);
+  }, [i, playing, paused, stories]);
 
   const atual = stories[i];
-  const versao = versaoPorSlug[atual.slug];
+  const versao = senhaPorSlug[atual.slug];
+  const dur = atual.duracao ?? DURATION;
+  const { video } = youtube;
   const setVersaoAtual = useVersaoAtual()?.setSlug;
 
   useEffect(() => {
@@ -83,7 +91,53 @@ export function PhoneStories({ stories, label, className, children }: { stories:
       >
         {stories.map((s, n) => (
           <div key={n} className={cn("absolute inset-0 transition-opacity duration-500", n === i ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={n !== i}>
-            {s.src ? (
+            {s.tipo === "youtube" ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink px-3">
+                {video && (
+                  <>
+                    {/* fundo: a mesma thumb pequena, desfocada e escurecida */}
+                    <Image src={video.thumb} alt="" fill sizes="64px" className="scale-125 object-cover blur-xl brightness-[0.55]" />
+                    <a
+                      href={video.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onPointerUp={(e) => e.stopPropagation()}
+                      aria-label={`${site.ui.verVideo}: ${video.title}`}
+                      tabIndex={n === i ? undefined : -1}
+                      className="group relative block aspect-video w-full overflow-hidden rounded-lg shadow-[0_20px_40px_-10px_rgba(0,0,0,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      <Image
+                        src={semMaxres ? video.thumb : `https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
+                        onError={semMaxres ? undefined : () => setSemMaxres(true)}
+                        alt={s.alt}
+                        fill
+                        sizes="(min-width: 768px) 400px, 75vw"
+                        priority={n === 0}
+                        className="object-cover"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-11 w-16 items-center justify-center rounded-xl bg-youtube text-white shadow-lg transition-transform group-hover:scale-110">
+                          <Play className="size-6 fill-current" aria-hidden />
+                        </span>
+                      </span>
+                    </a>
+                    <p className="relative mt-4 line-clamp-3 text-center text-base font-bold leading-snug text-white md:text-lg">{video.title}</p>
+                    <p className="relative mt-2 text-center text-xs font-semibold text-white/70">
+                      {site.youtube.handle} · {youtube.inscritos}
+                    </p>
+                  </>
+                )}
+              </div>
+            ) : s.tipo === "spotify" ? (
+              <div data-accent="spotify" className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-accent px-4 text-ink">
+                <CapaVinil className="[--capa:140px] [--saida:0.3] md:[--capa:210px]" sizes="210px" />
+                <p className="text-center font-display text-2xl uppercase leading-[0.95] md:text-3xl">
+                  {site.spotify.nome}
+                  <span className="mt-1 block text-sm tracking-[0.2em] opacity-70">{site.hero.storySpotify}</span>
+                </p>
+              </div>
+            ) : s.src ? (
               <Image
                 key={`${n}-${n === i ? i : "off"}`}
                 src={s.src}
@@ -93,7 +147,7 @@ export function PhoneStories({ stories, label, className, children }: { stories:
                 priority={n === 0}
                 loading={n === 0 ? undefined : "lazy"}
                 className="story-img object-top-cover"
-                style={{ objectPosition: s.posicao, ...(n === i && playing ? { animation: `ken-burns ${DURATION + 0.6}s ease-out forwards` } : {}) }}
+                style={{ objectPosition: s.posicao, ...(n === i && playing ? { animation: `ken-burns ${(s.duracao ?? DURATION) + 0.6}s ease-out forwards` } : {}) }}
               />
             ) : (
               <div data-accent="constroi" className="blueprint absolute inset-0 flex items-center justify-center">
@@ -120,7 +174,7 @@ export function PhoneStories({ stories, label, className, children }: { stories:
               <span
                 key={`${n}-${i}`}
                 className={cn("block h-full origin-left bg-white", n < i && "scale-x-100", n > i && "scale-x-0")}
-                style={n === i && playing ? ({ animation: `story-fill ${DURATION}s linear forwards` } as CSSProperties) : n === i ? { transform: "scaleX(0.35)" } : undefined}
+                style={n === i && playing ? ({ animation: `story-fill ${dur}s linear forwards` } as CSSProperties) : n === i ? { transform: "scaleX(0.35)" } : undefined}
               />
             </span>
           ))}

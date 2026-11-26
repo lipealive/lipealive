@@ -3,20 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { site } from "@/content/site";
+import { senhas, site } from "@/content/site";
 import { Senha } from "@/components/senha";
 import { useVersaoAtual } from "@/components/versao-atual";
 
 /**
- * Display de senha de atendimento: "SENHA 01 LIPE ALIVE" na cor da versão do story atual.
+ * Display de senha de atendimento: "SENHA 01 YOUTUBE" na cor da senha do story atual (ordem de `senhas`).
  * A cada troca os dígitos rolam, o nome sobe e o painel dá um "ding" de brilho (sem som).
- * SSR mostra a 1ª versão; reduced-motion troca sem animação. Clique rola até a dobra.
+ * SSR mostra a senha 01; reduced-motion troca sem animação. Clique rola até a dobra.
  */
 export function PainelSenha({ className }: { className?: string }) {
   const { painel } = site.hero;
-  const slug = useVersaoAtual()?.slug ?? site.versoes[0].slug;
-  const n = Math.max(0, site.versoes.findIndex((v) => v.slug === slug));
-  const versao = site.versoes[n];
+  const slug = useVersaoAtual()?.slug ?? senhas[0].slug;
+  const n = Math.max(0, senhas.findIndex((s) => s.slug === slug));
+  const versao = senhas[n];
   const numero = String(n + 1).padStart(2, "0");
 
   // conta as trocas depois da hidratação: só aí entram ding e animação do nome
