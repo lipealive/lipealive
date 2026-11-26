@@ -73,12 +73,13 @@ export const site = {
   title: "Lipe Alive — Quantas versões de você existem?",
   description:
     "Lipe Alive: vlogs no YouTube (@LipeAlive), vida e rotina no @lipe.alive, o podcast O irmão mais velho que você não teve no Spotify, carisma e conteúdo no @llipe.ensina, obra no @lipe.constroi e treino no @llipe.treina. Mais de 2 milhões de seguidores. Stay Alive.",
-  /** Imagem de compartilhamento estática (gerada por `npm run build:og`). */
+  /** Imagens de compartilhamento estáticas (geradas por `npm run build:og`): 1200x630 e quadrada 1200x1200. */
   og: {
     src: "/og.jpg",
     width: 1200,
     height: 630,
-    alt: "Quantas versões de você existem? Lipe Alive, Ensina, Constrói e Treina. +2 milhões de seguidores.",
+    alt: "Pega a senha. Lipe no YouTube, Lipe Alive, podcast no Spotify, Lipe Ensina, Lipe Constrói e Lipe Treina. +2,1 milhões de seguidores. lipealive.com.br",
+    quadrada: { src: "/og-square.jpg", width: 1200, height: 1200 },
   },
   /** Cor do navegador/PWA (meta theme-color e manifest). */
   themeColor: "#0b0b0b",

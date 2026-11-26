@@ -30,7 +30,10 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.title,
     description: site.description,
-    images: [{ url: site.og.src, width: site.og.width, height: site.og.height, alt: site.og.alt, type: "image/jpeg" }],
+    images: [
+      { url: site.og.src, width: site.og.width, height: site.og.height, alt: site.og.alt, type: "image/jpeg" },
+      { url: site.og.quadrada.src, width: site.og.quadrada.width, height: site.og.quadrada.height, alt: site.og.alt, type: "image/jpeg" },
+    ],
   },
   twitter: { card: "summary_large_image", title: site.title, description: site.description, images: [{ url: site.og.src, alt: site.og.alt }] },
 };

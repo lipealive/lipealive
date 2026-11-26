@@ -27,7 +27,7 @@
 - `src/app/api/revalidate/route.ts` — força atualizar (`x-revalidate-secret` ou `?secret=`, `?tag=stats|youtube|instagram|podcast`)
 - `scripts/sync-youtube.mjs` — lê o RSS dos vídeos longos (channel_id em `CHANNEL_ID`) e grava o JSON de fallback
 - `scripts/build-icons.mjs` — gera `src/app/{icon.svg,favicon.ico,apple-icon.png}` e `public/icon-{192,512,maskable-512}.png`. Abaixo de 48px usa a versão simples ("L" + barra laranja); a partir de 48px, "L" + 4 barras das versões
-- `scripts/build-og.mjs` — gera `public/og.jpg` (1200x630, < 300 KB, estático de propósito por causa do WhatsApp). Headline e as 2 primeiras tiras ficam no quadrado central 630x630. Enquadramento das fotos em `STRIPS`
+- `scripts/build-og.mjs` — gera `public/og.jpg` (1200x630) e `public/og-square.jpg` (1200x1200), < 300 KB cada, estáticas de propósito por causa do WhatsApp. "PEGA A SENHA." + seguidores + domínio e 6 tiras na ordem de `senhas` (a do YouTube usa a thumb do último vídeo, pelo RSS). Na og.jpg o texto e as 3 primeiras tiras ficam no quadrado central 630x630. Enquadramento das fotos em `STRIPS`; o texto de seguidores ("+2,1 milhões") é fixo no script: atualize junto com o total. Rode de novo quando sair vídeo novo que deva aparecer
 - `scripts/lib/brand.mjs` — cores, desenho do ícone e texto Bebas Neue como path (fonte em `scripts/fonts/`, licença OFL)
 - `src/app/manifest.ts` — `/manifest.webmanifest`; `site.og` e `site.themeColor` em `site.ts`
 - `src/app/` — layout (SEO, fontes, lang pt-BR), page, globals.css

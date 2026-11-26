@@ -19,6 +19,8 @@ export const COLORS = {
   ensina: "#0070D6",
   constroi: "#FFC400",
   treina: "#E11D2E",
+  youtube: "#FF0033",
+  spotify: "#1DB954",
 };
 export const VERSION_COLORS = [COLORS.alive, COLORS.ensina, COLORS.constroi, COLORS.treina];
 
