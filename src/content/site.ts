@@ -223,11 +223,11 @@ export const site = {
     "lipe-alive": { tipo: "foto", foto: "/fotos/lipe-marina.jpg", posicao: "50% 12%", tag: "Vida e rotina" },
     /** Carta tipográfica: assinatura + seguidores + ícones do Roadmap. */
     "lipe-ensina": { tipo: "ensina", foto: null, tag: "Carisma e conteúdo" },
-    /** Selfie de capacete (rosto à direita), encaixada inteira na altura da carta; fita "Em obra" na quina superior direita. */
-    "lipe-constroi": { tipo: "foto", foto: "/fotos/lipe-obra-capacete.jpg", encaixe: true, tag: "Obra e engenharia", fita: "Em obra" },
+    /** Selfie de capacete, igual à carta do Alive (cover + degradê); rosto e capacete no meio/alto, fita "Em obra" na quina. */
+    "lipe-constroi": { tipo: "foto", foto: "/fotos/lipe-obra-capacete.jpg", posicao: "75% 40%", tag: "Obra e engenharia", fita: "Em obra" },
     /** Foco no boné e no tênis. */
     "lipe-treina": { tipo: "foto", foto: "/fotos/lipe-banco-treino.jpg", posicao: "50% 40%", tag: "Hyrox, boxe e nutrição" },
-  } as Record<string, { tipo: "foto" | "ensina" | "obra" | "youtube" | "spotify"; foto: string | null; posicao?: string; encaixe?: boolean; tag: string; fita?: string }>,
+  } as Record<string, { tipo: "foto" | "ensina" | "obra" | "youtube" | "spotify"; foto: string | null; posicao?: string; tag: string; fita?: string }>,
 
   /** Dobra Lipe Alive */
   alive: {

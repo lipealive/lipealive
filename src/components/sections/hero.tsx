@@ -94,23 +94,10 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
                       </span>
                     )}
 
-                    {carta.tipo === "foto" && carta.foto && !carta.encaixe && (
+                    {carta.tipo === "foto" && carta.foto && (
                       <>
                         <Image src={carta.foto} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: carta.posicao }} />
                         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-accent to-transparent" />
-                      </>
-                    )}
-                    {carta.tipo === "foto" && carta.foto && carta.encaixe && (
-                      <>
-                        {/* Constrói: em cover a foto (retrato) enche a largura e o rosto fica grande demais. A foto entra
-                            inteira na altura da carta, à direita e subida 15%: capacete + rosto acabam antes de ~58%.
-                            No desktop a sobra à esquerda é a mesma foto desfocada (só os prédios da esquerda), emendada por máscara. */}
-                        <Image src={carta.foto} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="hidden origin-left scale-[2.2] object-cover blur-[3px] brightness-90 md:block" style={{ objectPosition: "0% 50%" }} />
-                        <span className="absolute inset-x-0 -top-[15%] h-full transition-transform duration-500 group-hover:scale-[1.03] md:left-auto md:aspect-[1238/1712] md:[mask-image:linear-gradient(to_right,transparent,#000_30%)]">
-                          <Image src={carta.foto} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="object-cover" style={{ objectPosition: "100% 0%" }} />
-                        </span>
-                        {/* amarelo sólido só nos 20% de baixo (atrás do título), some entre 20% e 40%: nada de véu no rosto */}
-                        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-accent from-50% to-transparent" />
                       </>
                     )}
                     {carta.tipo === "ensina" && (
@@ -157,15 +144,7 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
                       <ArrowDown className="size-5 opacity-70 transition-transform group-hover:translate-y-1" aria-hidden />
                     </span>
                     <span className="relative z-10 p-4">
-                      <span
-                        className={cn(
-                          "block font-display text-4xl uppercase leading-[0.9] lg:text-5xl",
-                          // título preto sobre foto: halo amarelo sutil (sombra escura some em letra preta) em vez de subir o degradê
-                          carta.encaixe && "[text-shadow:0_0_14px_rgb(var(--accent)/0.9),0_0_3px_rgb(var(--accent)/0.7)]",
-                        )}
-                      >
-                        {sh.nome}
-                      </span>
+                      <span className="block font-display text-4xl uppercase leading-[0.9] lg:text-5xl">{sh.nome}</span>
                       <span
                         className={cn(
                           "mt-2 block text-sm font-semibold",
