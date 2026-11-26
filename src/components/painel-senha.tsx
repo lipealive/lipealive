@@ -5,17 +5,16 @@ import { ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { senhas, site } from "@/content/site";
 import { Senha } from "@/components/senha";
-import { useVersaoAtual } from "@/components/versao-atual";
+import { useSenhaAtual } from "@/components/senha-atual";
 
 /**
- * Display de senha de atendimento: "SENHA 01 YOUTUBE" na cor da senha do story atual (ordem de `senhas`).
- * A cada troca os dígitos rolam, o nome sobe e o painel dá um "ding" de brilho (sem som).
- * SSR mostra a senha 01; reduced-motion troca sem animação. Clique rola até a dobra.
+ * Display de senha de atendimento: "SENHA 01 YOUTUBE" na cor da senha atual, em loop 01 → 06 com timer
+ * próprio (SenhaAtualProvider, sem vínculo com as fotos do celular). A cada troca os dígitos rolam, o nome
+ * sobe e o painel dá um "ding" de brilho (sem som). SSR mostra a 01. Clique rola até a dobra.
  */
 export function PainelSenha({ className }: { className?: string }) {
   const { painel } = site.hero;
-  const slug = useVersaoAtual()?.slug ?? senhas[0].slug;
-  const n = Math.max(0, senhas.findIndex((s) => s.slug === slug));
+  const n = useSenhaAtual();
   const versao = senhas[n];
   const numero = String(n + 1).padStart(2, "0");
 
@@ -28,7 +27,7 @@ export function PainelSenha({ className }: { className?: string }) {
       return;
     }
     setTrocas((t) => t + 1);
-  }, [slug]);
+  }, [n]);
 
   return (
     <a
@@ -52,7 +51,7 @@ export function PainelSenha({ className }: { className?: string }) {
       </span>
 
       <span aria-hidden className="relative flex min-w-0 flex-1 items-center justify-between gap-3 overflow-hidden px-4">
-        <span key={versao.slug} className={cn("led-glow truncate font-mono text-lg font-bold uppercase tracking-[0.12em] sm:text-xl", trocas > 0 && "painel-nome")}>
+        <span key={versao.nome} className={cn("led-glow truncate font-mono text-lg font-bold uppercase tracking-[0.12em] sm:text-xl", trocas > 0 && "painel-nome")}>
           {versao.nome}
         </span>
         <ArrowDown className="size-4 shrink-0 text-white/40 transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />

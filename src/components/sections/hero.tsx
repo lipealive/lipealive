@@ -6,7 +6,7 @@ import { Senha } from "@/components/senha";
 import { PhoneStories } from "@/components/phone-stories";
 import { PainelSenha } from "@/components/painel-senha";
 import { Selo } from "@/components/selo";
-import { VersaoAtualProvider } from "@/components/versao-atual";
+import { SenhaAtualProvider } from "@/components/senha-atual";
 import { CapaVinil } from "@/components/spotify-player";
 import { seguidoresDe, type Stats } from "@/lib/data/stats";
 import type { Video } from "@/lib/data/youtube";
@@ -15,9 +15,10 @@ import { compacto, valorDaProva } from "@/lib/numeros";
 const versaoPorSlug: Record<string, (typeof site.versoes)[number] | undefined> = Object.fromEntries(site.versoes.map((v) => [v.slug, v]));
 
 /**
- * Hero: "PEGA A SENHA." + painel de senha sincronizado com o celular de stories (selo girando na quina)
- * + "QUANTAS VERSÕES DE VOCÊ EXISTEM?" com as 6 cartas. Tudo na ordem única de `senhas` (01 YouTube … 06
- * Treina). Grade 3x2 no desktop; carrossel com snap no mobile. Tudo visível no SSR; o contador rola ao carregar.
+ * Hero: "PEGA A SENHA." + painel de senha com timer próprio (01 YouTube … 06 Treina, ordem de `senhas`)
+ * + celular com fotos do Lipe em loop (independente; glow e selo na cor da senha do painel)
+ * + "QUANTAS VERSÕES DE VOCÊ EXISTEM?" com as 6 cartas: grade 3x2 no desktop, carrossel com snap no mobile.
+ * Tudo visível no SSR; o contador rola ao carregar.
  */
 export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[] }) {
   const { hero, ensina } = site;
@@ -25,7 +26,7 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
   const inscritos = `${compacto(stats.ytInscritos)} ${site.ui.inscritos}`;
 
   return (
-    <VersaoAtualProvider>
+    <SenhaAtualProvider>
       <section id="top" data-accent="alive" className="relative overflow-x-clip bg-ink text-white">
         <div className="relative mx-auto w-full max-w-page px-4 pb-10 pt-20 sm:px-6 md:pt-28">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-stretch md:gap-12">
@@ -45,7 +46,7 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
 
             {/* celular: no desktop acompanha a altura da headline; no mobile abaixo, até 70vh */}
             <div className="relative flex h-[70vh] items-center justify-center md:h-auto md:min-h-0">
-              <PhoneStories stories={hero.stories} label={hero.storiesLabel} youtube={{ video: ultimo, inscritos }} className="h-full">
+              <PhoneStories stories={hero.stories} label={hero.storiesLabel} className="h-full">
                 <Selo texto={hero.selo} className="absolute -bottom-3 -left-4 z-10 w-[72px] md:-bottom-5 md:-left-10 md:w-28" />
               </PhoneStories>
             </div>
@@ -96,7 +97,11 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
                     {carta.tipo === "foto" && carta.foto && (
                       <>
                         <Image src={carta.foto} alt="" fill sizes="(min-width: 768px) 30vw, 72vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: carta.posicao }} />
-                        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-accent to-transparent" />
+                        {/* Constrói: foto movimentada + título preto → amarelo sólido nos ~35% de baixo para dar contraste */}
+                        <span
+                          aria-hidden
+                          className={cn("absolute inset-x-0 bottom-0 bg-gradient-to-t from-accent to-transparent", sh.accent === "constroi" ? "h-[62%] from-[56%]" : "h-1/2")}
+                        />
                       </>
                     )}
                     {carta.tipo === "ensina" && (
@@ -129,7 +134,8 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
                     )}
 
                     {carta.tipo === "foto" && carta.fita && (
-                      <span aria-hidden className="fita-obra absolute left-1/2 top-[64%] w-[170%] -translate-x-1/2 -rotate-6 py-1 text-center font-display text-xl uppercase tracking-[0.3em] text-constroi">
+                      // fita de isolamento cruzando a quina superior direita, longe do rosto e do título
+                      <span aria-hidden className="fita-obra absolute -right-[22%] top-[11%] w-[78%] rotate-[38deg] py-1 text-center font-display text-lg uppercase tracking-[0.3em] text-constroi shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]">
                         <span className="bg-ink px-3 py-0.5">{carta.fita}</span>
                       </span>
                     )}
@@ -160,6 +166,6 @@ export function Hero({ stats, videos }: { stats: Stats; videos: readonly Video[]
           </ul>
         </div>
       </section>
-    </VersaoAtualProvider>
+    </SenhaAtualProvider>
   );
 }

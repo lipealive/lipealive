@@ -95,30 +95,23 @@ export const site = {
     title: "Pega a senha",
     titlePonto: ".",
     subtitle: "Engenheiro civil, criador de conteúdo e atleta. Seis senhas, um lema só: Stay Alive.",
-    /** Painel de atendimento sincronizado com o story: número = posição em `senhas` (01 YouTube … 06 Treina). */
-    painel: { label: "Senha", irPara: "Ir para a dobra" },
+    /** Painel de atendimento com timer próprio: número = posição em `senhas` (01 YouTube … 06 Treina), ~3 s cada. */
+    painel: { label: "Senha", irPara: "Ir para a dobra", segundos: 3 },
     /** Selo giratório na quina do celular (texto em volta, repete sem emenda). */
     selo: "Stay Alive • Pega a senha • ",
     storiesLabel: "Stories do Lipe",
-    /**
-     * Sequência na ordem de `senhas`. `slug` liga avatar/handle/cor à dobra. `tipo: "youtube"` = vídeo mais
-     * recente (dados de src/lib/data/youtube.ts); `tipo: "spotify"` = capa + vinil; `src: null` = tela de obra.
-     * `duracao` em segundos (padrão 3).
-     */
+    /** Fotos do Lipe em loop no celular (independente do painel de senha). O overlay sai na última. */
     stories: [
-      { slug: "youtube", tipo: "youtube", src: null, alt: "Vídeo mais recente do Lipe no YouTube", duracao: 5 },
-      { slug: "lipe-alive", src: "/fotos/lipe-marina.jpg", alt: "Lipe na marina" },
-      { slug: "lipe-alive", src: "/fotos/lipe-carro.jpg", alt: "Lipe no carro" },
-      { slug: "spotify", tipo: "spotify", src: null, alt: "Capa do podcast O irmão mais velho que você não teve" },
-      { slug: "lipe-ensina", src: "/fotos/lipe-close.jpg", alt: "Lipe em close" },
-      { slug: "lipe-ensina", src: "/fotos/lipe-banco.jpg", alt: "Lipe sentado em um banco" },
-      { slug: "lipe-constroi", src: "/fotos/lipe-obra-pickup.jpg", alt: "Lipe na frente da pickup, com prédio em obra atrás", posicao: "45% 70%" },
-      { slug: "lipe-treina", src: "/fotos/lipe-treino.jpg", alt: "Lipe treinando" },
-      { slug: "lipe-treina", src: "/fotos/lipe-banco-treino.jpg", alt: "Lipe no banco da academia" },
-      { slug: "lipe-alive", src: "/fotos/lipe-apontando.jpg", alt: "Lipe apontando", overlay: "Pega a senha." },
-    ] as readonly { slug: string; tipo?: "youtube" | "spotify"; src: string | null; alt: string; posicao?: string; fita?: string; overlay?: string; duracao?: number }[],
-    /** Story do Spotify: legenda embaixo da capa. */
-    storySpotify: "Podcast",
+      { src: "/fotos/lipe-marina.jpg", alt: "Lipe na marina" },
+      { src: "/fotos/lipe-carro.jpg", alt: "Lipe no carro" },
+      { src: "/fotos/lipe-close.jpg", alt: "Lipe em close" },
+      { src: "/fotos/lipe-banco.jpg", alt: "Lipe sentado em um banco" },
+      { src: "/fotos/lipe-obra-pickup.jpg", alt: "Lipe na frente da pickup, com prédio em obra atrás", posicao: "45% 70%" },
+      { src: "/fotos/lipe-obra-capacete.jpg", alt: "Lipe de capacete na rua sendo asfaltada", posicao: "78% 45%" },
+      { src: "/fotos/lipe-treino.jpg", alt: "Lipe treinando" },
+      { src: "/fotos/lipe-banco-treino.jpg", alt: "Lipe no banco da academia" },
+      { src: "/fotos/lipe-apontando.jpg", alt: "Lipe apontando", overlay: "Pega a senha." },
+    ] as readonly { src: string; alt: string; posicao?: string; overlay?: string }[],
     /** Total arredondado para baixo na centena de mil. */
     prova: { stat: "total", label: "seguidores somando os 4 Instagrams e o YouTube" } as Prova,
     /** Título de um vídeo do Lipe no YouTube; vira o título da seção das cartas. */
@@ -442,20 +435,20 @@ export const site = {
 
 export type Site = typeof site;
 
-/** Uma "senha" do hero: dobra com número, nome no painel, cor e handle do avatar no story. */
-export type SenhaHero = { slug: string; nome: string; atalho: string; accent: Accent | "youtube" | "spotify"; handle: string };
+/** Uma "senha" do hero: dobra com número, nome no painel e cor. */
+export type SenhaHero = { slug: string; nome: string; atalho: string; accent: Accent | "youtube" | "spotify" };
 
 const [alive, ensina, constroi, treina] = site.versoes;
-const daVersao = (v: (typeof site.versoes)[number]): SenhaHero => ({ slug: v.slug, nome: v.nome, atalho: v.atalho, accent: v.accent, handle: v.handle });
+const daVersao = (v: (typeof site.versoes)[number]): SenhaHero => ({ slug: v.slug, nome: v.nome, atalho: v.atalho, accent: v.accent });
 
 /**
- * ORDEM ÚNICA do hero = ordem das dobras na página. Painel de senha (01…06), celular de stories,
- * cartas e barra de progresso leem daqui. O YouTube é a senha 01 (destaque).
+ * ORDEM ÚNICA do hero = ordem das dobras na página. Painel de senha (01…06, com a cor do glow do
+ * celular e do selo), cartas e barra de progresso leem daqui. O YouTube é a senha 01 (destaque).
  */
 export const senhas: readonly SenhaHero[] = [
-  { slug: site.youtube.slug, nome: site.youtube.atalho, atalho: site.youtube.atalho, accent: "youtube", handle: site.youtube.handle },
+  { slug: site.youtube.slug, nome: site.youtube.atalho, atalho: site.youtube.atalho, accent: "youtube" },
   daVersao(alive),
-  { slug: site.spotify.slug, nome: site.spotify.atalho, atalho: site.spotify.atalho, accent: "spotify", handle: site.spotify.handle },
+  { slug: site.spotify.slug, nome: site.spotify.atalho, atalho: site.spotify.atalho, accent: "spotify" },
   daVersao(ensina),
   daVersao(constroi),
   daVersao(treina),
